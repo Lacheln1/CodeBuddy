@@ -121,6 +121,7 @@ argument-hint: "<자연어 요청 | #이슈번호 | 이슈 URL> [리뷰는 sonne
 
 ## 9. 리포트
 1. `.codebuddy/runs/<id>/report.json`을 쓴다. 형식은 플러그인의 `schemas/report.schema.json`을 따른다. 이 스킬의 base directory 기준 `../../schemas/report.schema.json`이다.
+   - `createdAt`은 run 시작 때 `date -u +%Y-%m-%dT%H:%M:%SZ`로 얻은 UTC 시각을 쓴다 (로컬 시각에 Z를 붙이지 않는다).
    - `schemaVersion: 1`, `mode: "full"`, `status`: completed / aborted / failed
    - `request`, `models`(역할별 실제 적용값. 지정 없으면 `"inherit"`), `repo`(`name`, `branch`, `baseRef`)
    - `stages`: 8단계 각각의 `done` / `skipped` / `failed`와 메모

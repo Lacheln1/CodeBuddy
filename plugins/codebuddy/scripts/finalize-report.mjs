@@ -27,9 +27,10 @@ const readEvents = (file) => {
 
 /** start/end 이벤트를 짝지어 타임라인 항목을 만든다. toolUseId가 없으면 같은 agent+label의 가장 오래된 start와 짝짓는다. */
 export const buildTimeline = (events, sessionModel) => {
-  // SubagentStop이 transcript에서 읽은 실제 모델 ID. 있으면 요청값(inherit/sonnet 등)보다 우선한다.
-  const actualModels = new Map(
-    events.filter((event) => event.event === "subagent_stop" && event.agentId && event.actualModel).map((event) => [event.agentId, event.actualModel]),
+  // SubagentStop 기록 (agentId 기준). 서브에이전트가 실제로 끝난 시각, 실제 모델, 토큰이 들어 있다.
+  // 백그라운드로 띄운 서브에이전트는 PostToolUse(end)가 띄운 직후에 오므로 종료 시각은 이 기록을 써야 한다.
+  const stops = new Map(
+    events.filter((event) => event.event === "subagent_stop" && event.agentId).map((event) => [event.agentId, event]),
   );
   const open = [];
   const timeline = [];
@@ -43,9 +44,13 @@ export const buildTimeline = (events, sessionModel) => {
     if (index === -1) index = open.findIndex((start) => start.agent === event.agent && start.label === event.label);
     const start = index === -1 ? undefined : open.splice(index, 1)[0];
     const startedAt = start?.ts ?? event.ts;
-    const measured = Date.parse(event.ts) - Date.parse(startedAt);
+    const stop = event.agentId ? stops.get(event.agentId) : undefined;
+    // 둘 중 늦은 쪽이 실제 종료다 (동기 호출은 거의 같고, 백그라운드 호출은 stop이 훨씬 늦다).
+    const endedAt = stop && Date.parse(stop.ts) > Date.parse(event.ts) ? stop.ts : event.ts;
+    const measured = Date.parse(endedAt) - Date.parse(startedAt);
+    const isBackground = endedAt !== event.ts;
     const requested = event.model ?? start?.model ?? "inherit";
-    const actual = event.agentId ? actualModels.get(event.agentId) : undefined;
+    const actual = stop?.actualModel;
     timeline.push(
       Object.fromEntries(
         Object.entries({
@@ -54,10 +59,10 @@ export const buildTimeline = (events, sessionModel) => {
           model: actual ?? (requested === "inherit" && sessionModel ? sessionModel : requested),
           requestedModel: requested,
           startedAt,
-          endedAt: event.ts,
-          durationMs: event.durationMs ?? (Number.isFinite(measured) ? measured : undefined),
-          tokens: event.tokens,
-          toolUses: event.toolUses,
+          endedAt,
+          durationMs: isBackground ? measured : (event.durationMs ?? (Number.isFinite(measured) ? measured : undefined)),
+          tokens: event.tokens ?? stop?.tokens,
+          toolUses: event.toolUses ?? stop?.toolUses,
         }).filter(([, value]) => value !== undefined),
       ),
     );

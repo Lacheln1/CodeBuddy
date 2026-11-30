@@ -57,20 +57,40 @@ const extractUsage = (response) => {
   };
 };
 
-/** 서브에이전트 transcript(JSONL)에서 실제로 응답한 모델 ID를 찾는다. 요청한 모델이 정말 적용됐는지 확인하는 근거다. */
-const readActualModel = (transcriptPath) => {
-  if (typeof transcriptPath !== "string" || !existsSync(transcriptPath)) return undefined;
+/**
+ * 서브에이전트 transcript(JSONL)를 읽어 실제 응답 모델, 토큰, 도구 사용 횟수를 구한다.
+ * - actualModel: 요청한 모델이 정말 적용됐는지 확인하는 근거
+ * - tokens: 마지막 응답의 usage 합계 (입력+캐시+출력). 동기 호출의 totalTokens와 같은 기준
+ * - toolUses: tool_use 블록 수
+ * 백그라운드로 띄운 서브에이전트는 PostToolUse가 띄운 직후에 와서 이 값들이 없으므로 여기서 채운다.
+ */
+const readTranscript = (transcriptPath) => {
+  if (typeof transcriptPath !== "string" || !existsSync(transcriptPath)) return {};
+  let actualModel;
+  let lastUsage;
+  const toolUseIds = new Set();
   for (const line of readFileSync(transcriptPath, "utf8").split("\n")) {
     if (!line.includes('"assistant"')) continue;
     try {
       const entry = JSON.parse(line);
-      const model = entry?.message?.model;
-      if (entry?.type === "assistant" && typeof model === "string" && !model.startsWith("<")) return model;
+      if (entry?.type !== "assistant") continue;
+      const message = entry.message ?? {};
+      if (!actualModel && typeof message.model === "string" && !message.model.startsWith("<")) actualModel = message.model;
+      if (message.usage) lastUsage = message.usage;
+      for (const block of Array.isArray(message.content) ? message.content : []) {
+        if (block?.type === "tool_use" && block.id) toolUseIds.add(block.id);
+      }
     } catch {
       // 깨진 줄은 건너뛴다.
     }
   }
-  return undefined;
+  const tokens = lastUsage
+    ? ["input_tokens", "output_tokens", "cache_creation_input_tokens", "cache_read_input_tokens"]
+        .map((key) => lastUsage[key])
+        .filter((value) => typeof value === "number")
+        .reduce((sum, value) => sum + value, 0)
+    : undefined;
+  return { actualModel, tokens, toolUses: toolUseIds.size };
 };
 
 /** 디버그용: 값 대신 키와 타입만 남긴다. */
@@ -123,7 +143,7 @@ const main = () => {
       ts,
       agentId: payload.agent_id,
       agentType: stripPrefix(payload.agent_type),
-      actualModel: readActualModel(payload.agent_transcript_path),
+      ...readTranscript(payload.agent_transcript_path),
     };
   } else {
     return;

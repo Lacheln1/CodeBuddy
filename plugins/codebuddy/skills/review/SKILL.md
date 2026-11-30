@@ -35,6 +35,7 @@ argument-hint: "[기준 브랜치·커밋, 기본 HEAD] [리뷰는 sonnet, 판�
 
 ## 4. 리포트
 1. `report.json`을 쓴다 (`schemas/report.schema.json`, 이 스킬의 base directory 기준 `../../schemas/report.schema.json`).
+   - `createdAt`은 run 시작 때 `date -u +%Y-%m-%dT%H:%M:%SZ`로 얻은 UTC 시각을 쓴다 (로컬 시각에 Z를 붙이지 않는다).
    - `mode: "review"`, `request: {source: "diff", raw: "<인자 원문>", type: "review", summary: "<기준> 대비 변경 리뷰"}`
    - `stages`: review·judge·report는 `done`, 나머지는 `skipped`
    - `plan`, `implementation`은 넣지 않는다. `fixLoop: {ran: false}`
