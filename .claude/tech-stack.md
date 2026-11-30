@@ -1,19 +1,15 @@
 # 기술 스택 상세
 
 ## Frontend
-- React 18 + TypeScript + Vite
+- React 19 + TypeScript + Vite (viewer/)
 - Tailwind CSS
 - Recharts (차트 라이브러리)
-- React Router v6
-- Axios 
-- React Query
+- React Router v7
+- zod (report.json 검증)
 
-## Backend
-- Node.js + Express + TypeScript
-- CORS 설정
-- dotenv (환경변수)
-- @anthropic-ai/sdk (Claude API)
-- @octokit/rest (Github API)
+## Plugin (plugins/codebuddy)
+- Claude Code 플러그인: agents/*.md (frontmatter: name, description, model: inherit, color, tools), skills/*/SKILL.md, hooks/hooks.json
+- scripts/*.mjs: Node 내장 모듈만 사용 (외부 의존성 금지)
 
 ## TypeScript 설정
 - Strict mode 활성화

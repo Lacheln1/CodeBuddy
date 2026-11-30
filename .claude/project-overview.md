@@ -1,54 +1,17 @@
-# CodeBuddy - Multi-Agent Code Analysis Platform
+# CodeBuddy - Claude Code 에이전트 팀 플러그인
 
-## 프로젝트 목표
-여러 AI 에이전트가 협업해서 Github 코드를 다각도로 분석하는 플랫폼
+## 목표
+신입이 실무에서 Claude Code에 설치해, 작업 하나를 탐색→계획→사람 승인→구현→병렬 리뷰→판정까지 서브에이전트 팀으로 처리하게 하는 플러그인. "AI 에이전트 오케스트레이션 설계·활용 능력"을 증명하는 것이 핵심.
 
-## 핵심 가치
-이 프로젝트는 "대시보드 만들기"가 아닌 **AI 에이전트 설계 및 활용 능력**을 증명하기 위한 것입니다.
+## 구성
+- plugins/codebuddy/: 플러그인 본체 (agents 9개, skills 2개, hooks, scripts, schemas)
+- viewer/: report.json 로컬 뷰어 (React + Vite + Tailwind + Recharts + zod)
+- examples/rps/: 버그를 심은 데모
+- EVAL.md: 측정 방법·결과
 
-## 핵심 기능
-1. GitHub repo URL 입력
-2. 5개 전문 에이전트가 병렬 분석
-    - code-reviewer: 코드 품질
-    - security-auditor: 보안 취약점
-    - performance-analyzer: 성능 병목
-    - test-generator: 테스트 커버리지 분석
-    - doc-writer : 문서 완성도
-3. 통합 대시보드에 결과 시각화
-4. 에이전트 활동 타임라인 표시
-5. 에이전트별 상세 리포트
-
-## 기술 스택
-- Frontend: React + TypeScript + Vite , Tailwind CSS, Recharts
-- Backend: Express + TypeScript, Node.js
-- AI: Claude API (서브 에이전트)
-- VCS: GitHub API
-
-## 프로젝트 구조
-CodeDashboardWithClaudeCode/
-├── .claude/
-│ ├── agents/ # 서브 에이전트 설정
-│ ├── references/ # UI 레퍼런스
-│ ├── project-overview.md
-│ └── tech-stack.md
-├── frontend/
-│ └── src/
-│ ├── components/
-│ │ ├── layout/
-│ │ ├── dashboard/
-│ │ └── common/
-│ ├── pages/
-│ ├── types/ # TypeScript 타입 정의
-│ └── utils/
-└── backend/
-    └── src/
-        ├── agents/         # 에이전트 실행 로직
-        ├── routes/
-        ├── types/          # TypeScript 타입 정의
-        └── utils/
-
-## 성공 지표
-- 5개 에이전트 모두 독립적으로 작동
-- 병렬 실행으로 분석 속도 향상
-- 재사용 가능한 에이전트 아키텍처
-- 타입 안정성 100%
+## 원칙
+- 오케스트레이션은 스킬(메인 스레드). 서브에이전트는 다른 서브에이전트를 부를 수 없다.
+- 모든 에이전트는 model: inherit. 역할별 모델은 실행 시 지정으로만 덮어쓴다.
+- 시간·토큰·모델은 훅 기록으로만 채운다 (LLM이 적은 값 불신).
+- 백엔드에서 LLM을 호출하지 않는다 (Anthropic API 사용 안 함).
+- report.schema.json(플러그인)과 viewer/src/types/report.ts(zod)는 함께 고치고 `npm run check:samples`로 확인.

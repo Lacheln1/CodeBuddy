@@ -1,0 +1,19 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "codebuddy",
+  "owner": {
+    "name": "Lacheln"
+  },
+  "metadata": {
+    "description": "작업 하나를 탐색→계획→구현→검증까지 병렬 서브에이전트로 처리하는 Claude Code 플러그인 마켓플레이스"
+  },
+  "plugins": [
+    {
+      "name": "codebuddy",
+      "description": "자연어 요청이나 GitHub 이슈를 받아 탐색(병렬)→계획→사람 승인→구현(재현 우선)→리뷰(병렬)→판정→리포트까지 오케스트레이션하는 에이전트 묶음",
+      "version": "0.1.0",
+      "source": "./plugins/codebuddy",
+      "category": "development"
+    }
+  ]
+}
