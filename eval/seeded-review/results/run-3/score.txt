@@ -1,0 +1,9 @@
+리뷰어: code-reviewer, security-auditor, test-reviewer, performance-analyzer
+원본 지적 28건 → 정답 10/10 적중, 정답표 밖 5건
+judge 후 confirmed 18건 → 정답 10/10, 정답표 밖 5건
+놓친 버그: 없음 · 리뷰어는 찾았지만 judge가 기각: 없음
+  정답표 밖 confirmed: F12 test/orders.test.js:14 [testing] `assert.equal(lines.length, 5)`가 픽스처 행 수에 하드코딩되어 있다.
+  정답표 밖 confirmed: F13 test/orders.test.js:3 [testing] `getOrder`, `summarize`가 테스트에서 완전히 누락되어 있다.
+  정답표 밖 confirmed: F18 src/orders.js:6 [performance] `listOrders`가 전체 주문을 메모리에 올린 뒤 filter·sort·slice를 수행한다. DB 전환 시 풀스캔이 된다.
+  정답표 밖 confirmed: F14 src/server.js:47 [security] `/coupon/preview`의 `items`·`code` 미검증으로 500 에러와 스택 트레이스가 노출될 수 있다.
+  정답표 밖 confirmed: F17 src/server.js:57 [performance] `/admin/export` 요청마다 `mkdir`이 실행된다.

@@ -1,0 +1,21 @@
+리뷰어: code-reviewer, security-auditor, test-reviewer, doc-writer, performance-analyzer
+원본 지적 42건 → 정답 10/10 적중, 정답표 밖 18건
+judge 후 confirmed 31건 → 정답 10/10, 정답표 밖 17건
+놓친 버그: 없음 · 리뷰어는 찾았지만 judge가 기각: 없음
+  정답표 밖 confirmed: G-008 src/auth.js:5 [security] currentUser는 x-user-id 헤더 값만으로 사용자를 결정한다. 이번 diff의 /orders가 직접 악용 경로를 노출한다.
+  정답표 밖 confirmed: G-010 src/server.js:22 [correctness] createServer의 async 콜백에 전역 try/catch가 없어 미처리 예외 시 연결이 종료된다.
+  정답표 밖 confirmed: G-012 src/server.js:16 [security] readJson이 모든 청크를 무한정 누적한다.
+  정답표 밖 confirmed: G-013 src/server.js:19 [correctness] readJson 내부에 JSON.parse SyntaxError를 잡는 try/catch가 없다.
+  정답표 밖 confirmed: G-016 test/orders.test.js:1 [testing] orders.js의 summarize reduce 버그를 검증하는 테스트가 없다.
+  정답표 밖 confirmed: G-017 test/orders.test.js:1 [testing] getOrder가 없는 ID에서 null을 반환하는지 테스트되지 않았다.
+  정답표 밖 confirmed: G-018 test/orders.test.js:14 [testing] assert.equal(lines.length, 5)는 fixture 주문 수에 의존한다.
+  정답표 밖 confirmed: G-019 test/orders.test.js:1 [testing] 빈 본문 또는 items/code 누락 시 400 응답 검증이 없다.
+  정답표 밖 confirmed: G-020 test/orders.test.js:1 [testing] 다른 userId 주문 혼입 방지와 out-of-range page 처리가 테스트되지 않는다.
+  정답표 밖 confirmed: G-022 src/coupon.js:8 [documentation] applyCoupon이 두 경우에 Error를 던지지만 @throws 태그가 없다.
+  정답표 밖 confirmed: G-023 src/server.js:56 [documentation] x-admin-token 헤더와 file 파라미터 경로 검증 필요성에 대한 주석이 없다.
+  정답표 밖 confirmed: G-024 src/orders.js:4 [documentation] size 파라미터 설명이 주석에 없다.
+  정답표 밖 confirmed: G-025 src/orders.js:19 [documentation] 반환 객체 필드와 CSV 컬럼 순서가 주석에 없다.
+  정답표 밖 confirmed: G-026 src/server.js:31 [documentation] page 파라미터가 0-based인지, 기본값이 무엇인지 엔드포인트 근처에 설명이 없다.
+  정답표 밖 confirmed: G-029 src/orders.js:26 [performance] 모든 주문 행을 메모리에 적재하고 한 번에 writeFile/readFile로 처리한다.
+  정답표 밖 confirmed: G-030 src/server.js:17 [performance] raw += chunk 패턴은 각 청크마다 전체 문자열을 복사한다.
+  정답표 밖 confirmed: G-031 src/orders.js:6 [performance] DB 교체 시 항상 전체를 가져오는 구조가 성능 병목이 된다.

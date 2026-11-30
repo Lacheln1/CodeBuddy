@@ -1,0 +1,752 @@
+{
+  "schemaVersion": 1,
+  "id": "20261130-155113-review",
+  "mode": "review",
+  "status": "completed",
+  "createdAt": "2026-11-30T15:51:13.000Z",
+  "completedAt": "2026-11-30T16:01:00.000Z",
+  "repo": {
+    "name": "run-1",
+    "branch": "main",
+    "baseRef": "HEAD"
+  },
+  "request": {
+    "source": "diff",
+    "raw": "",
+    "type": "review",
+    "summary": "HEAD 대비 변경 리뷰 — 주문 조회, 쿠폰 미리보기, 관리자 CSV 내보내기 기능 추가"
+  },
+  "models": {
+    "session": "claude-sonnet-4-6",
+    "review": "claude-sonnet-4-6",
+    "judge": "claude-sonnet-4-6"
+  },
+  "stages": [
+    {
+      "name": "explore",
+      "status": "skipped"
+    },
+    {
+      "name": "plan",
+      "status": "skipped"
+    },
+    {
+      "name": "approval",
+      "status": "skipped"
+    },
+    {
+      "name": "implement",
+      "status": "skipped"
+    },
+    {
+      "name": "review",
+      "status": "done"
+    },
+    {
+      "name": "judge",
+      "status": "done"
+    },
+    {
+      "name": "report",
+      "status": "done"
+    }
+  ],
+  "reviewSelection": {
+    "selected": [
+      "code-reviewer",
+      "security-auditor",
+      "test-reviewer",
+      "performance-analyzer"
+    ],
+    "skipped": [
+      {
+        "agent": "doc-writer",
+        "reason": "문서 변경 없음"
+      }
+    ]
+  },
+  "reviews": [
+    {
+      "agent": "code-reviewer",
+      "status": "ok",
+      "score": 42,
+      "analyzedFiles": 4,
+      "issues": [
+        {
+          "file": "src/coupon.js",
+          "line": 18,
+          "severity": "high",
+          "category": "correctness",
+          "message": "쿠폰 만료 조건 반전 — 유효 쿠폰 거부, 만료 쿠폰 허용",
+          "suggestion": "`if (new Date(coupon.expiresAt) < now)` 로 변경"
+        },
+        {
+          "file": "src/coupon.js",
+          "line": 21,
+          "severity": "high",
+          "category": "correctness",
+          "message": "percent 쿠폰 할인 계산이 fixed와 동일 — 비율 할인이 항상 고정 금액으로 처리됨",
+          "suggestion": "`Math.round(subtotal * coupon.value / 100)` 으로 수정"
+        },
+        {
+          "file": "src/server.js",
+          "line": 9,
+          "severity": "high",
+          "category": "security",
+          "message": "관리자 토큰이 소스 코드에 하드코딩됨",
+          "suggestion": "process.env.ADMIN_TOKEN 으로 대체"
+        },
+        {
+          "file": "src/server.js",
+          "line": 65,
+          "severity": "high",
+          "category": "security",
+          "message": "관리자 파일 다운로드에 Path Traversal 취약점 및 null 처리 없음",
+          "suggestion": "path.resolve 후 EXPORT_DIR 접두사 검증"
+        },
+        {
+          "file": "src/server.js",
+          "line": 39,
+          "severity": "high",
+          "category": "security",
+          "message": "주문 단건 조회 시 소유자 검증 없음 (BOLA/IDOR)",
+          "suggestion": "order.userId !== user.id 검증 추가"
+        },
+        {
+          "file": "src/orders.js",
+          "line": 11,
+          "severity": "high",
+          "category": "correctness",
+          "message": "페이지네이션 off-by-one — size개가 아닌 size-1개 반환",
+          "suggestion": "slice(start, start + size) 로 수정"
+        },
+        {
+          "file": "src/orders.js",
+          "line": 21,
+          "severity": "high",
+          "category": "correctness",
+          "message": "summarize의 reduce 초기값 누락으로 itemCount 오류 및 빈 배열 예외",
+          "suggestion": "초기값 0 추가"
+        },
+        {
+          "file": "src/server.js",
+          "line": 65,
+          "severity": "high",
+          "category": "correctness",
+          "message": "file 쿼리 파라미터가 없을 때 null이 path.join에 전달",
+          "suggestion": "null 체크 후 400 반환"
+        },
+        {
+          "file": "src/server.js",
+          "line": 45,
+          "severity": "medium",
+          "category": "correctness",
+          "message": "/coupon/preview에서 readJson의 JSON.parse 오류가 try/catch 밖에서 발생",
+          "suggestion": "readJson 호출을 try 블록 안으로 이동"
+        },
+        {
+          "file": "src/orders.js",
+          "line": 9,
+          "severity": "low",
+          "category": "correctness",
+          "message": "날짜 정렬에 localeCompare 사용 — 형식 변경 시 오동작",
+          "suggestion": "new Date(b.createdAt) - new Date(a.createdAt) 사용"
+        }
+      ],
+      "summary": "10개의 이슈를 발견했다. 쿠폰 만료 조건 반전과 percent 계산 오류(critical), Path Traversal과 IDOR(critical), 페이지네이션 off-by-one과 reduce 초기값 누락(high)이 핵심이다.",
+      "durationMs": 88538,
+      "model": "claude-sonnet-4-6"
+    },
+    {
+      "agent": "security-auditor",
+      "status": "ok",
+      "score": 38,
+      "analyzedFiles": 4,
+      "issues": [
+        {
+          "file": "src/server.js",
+          "line": 64,
+          "severity": "high",
+          "category": "security",
+          "message": "Path Traversal: 파일명 미검증으로 임의 파일 읽기 가능",
+          "suggestion": "path.basename() + 경로 접두사 검증"
+        },
+        {
+          "file": "src/server.js",
+          "line": 9,
+          "severity": "high",
+          "category": "security",
+          "message": "관리자 토큰 소스 코드 하드코딩",
+          "suggestion": "process.env.ADMIN_TOKEN 으로 이전"
+        },
+        {
+          "file": "src/server.js",
+          "line": 39,
+          "severity": "high",
+          "category": "security",
+          "message": "주문 단건 조회 시 소유권 검증 누락 (BOLA/IDOR)",
+          "suggestion": "order.userId !== user.id 검증 추가"
+        },
+        {
+          "file": "src/coupon.js",
+          "line": 18,
+          "severity": "high",
+          "category": "security",
+          "message": "쿠폰 만료 조건 반전: 만료된 쿠폰이 항상 허용됨",
+          "suggestion": "부등호 방향 수정 (> → <)"
+        },
+        {
+          "file": "src/orders.js",
+          "line": 31,
+          "severity": "medium",
+          "category": "security",
+          "message": "CSV 인젝션: 사용자 이름이 이스케이프 없이 CSV에 삽입됨",
+          "suggestion": "수식 시작 문자 이스케이프"
+        },
+        {
+          "file": "src/server.js",
+          "line": 16,
+          "severity": "medium",
+          "category": "security",
+          "message": "요청 본문 크기 제한 없음 (DoS 위험)",
+          "suggestion": "64KB 초과 시 413 반환"
+        },
+        {
+          "file": "src/server.js",
+          "line": 54,
+          "severity": "medium",
+          "category": "security",
+          "message": "관리자 인증이 정적 공유 토큰 방식으로 감사 추적 불가",
+          "suggestion": "관리자별 JWT 도입"
+        },
+        {
+          "file": "src/server.js",
+          "line": 44,
+          "severity": "medium",
+          "category": "security",
+          "message": "/coupon/preview 입력 미검증: items 배열·code 타입 미확인",
+          "suggestion": "사전 타입 검증 추가"
+        },
+        {
+          "file": "src/server.js",
+          "line": 63,
+          "severity": "low",
+          "category": "security",
+          "message": "보안 응답 헤더 미설정",
+          "suggestion": "X-Content-Type-Options, X-Frame-Options 추가"
+        }
+      ],
+      "summary": "9개의 이슈를 발견했다. Path Traversal, IDOR, ADMIN_TOKEN 하드코딩, 쿠폰 만료 반전 등 즉시 악용 가능한 고위험 취약점이 다수 포함되어 현재 상태로는 프로덕션 배포가 불가하다.",
+      "durationMs": 87692,
+      "model": "claude-sonnet-4-6"
+    },
+    {
+      "agent": "test-reviewer",
+      "status": "ok",
+      "score": 25,
+      "analyzedFiles": 4,
+      "issues": [
+        {
+          "file": "src/coupon.js",
+          "line": 18,
+          "severity": "high",
+          "category": "testing",
+          "message": "applyCoupon 만료 조건 반전 버그에 대한 테스트 없음",
+          "suggestion": "유효/만료 쿠폰 각각 테스트, now 파라미터 고정"
+        },
+        {
+          "file": "test/orders.test.js",
+          "line": 7,
+          "severity": "high",
+          "category": "testing",
+          "message": "listOrders 테스트가 항상 통과하는 가짜 검증",
+          "suggestion": "배열 길이와 항목 구조 검증 추가"
+        },
+        {
+          "file": "src/orders.js",
+          "line": 11,
+          "severity": "high",
+          "category": "testing",
+          "message": "listOrders off-by-one 버그 미검증",
+          "suggestion": "assert.equal(result.length, size) 단언 추가"
+        },
+        {
+          "file": "src/orders.js",
+          "line": 21,
+          "severity": "high",
+          "category": "testing",
+          "message": "summarize의 reduce 초기값 누락 버그 미검증",
+          "suggestion": "summarize 단위 테스트 추가"
+        },
+        {
+          "file": "test/orders.test.js",
+          "line": 1,
+          "severity": "high",
+          "category": "testing",
+          "message": "신규 추가된 applyCoupon 전체 미검증",
+          "suggestion": "4가지 케이스 테스트 추가"
+        },
+        {
+          "file": "test/orders.test.js",
+          "line": 14,
+          "severity": "medium",
+          "category": "testing",
+          "message": "exportOrdersCsv 테스트가 테스트 데이터 개수에 하드코딩됨",
+          "suggestion": "lines.length >= 2 + 형식 검증"
+        },
+        {
+          "file": "test/orders.test.js",
+          "line": 1,
+          "severity": "medium",
+          "category": "testing",
+          "message": "getOrder 테스트 없음",
+          "suggestion": "정상 조회 및 없는 ID 양쪽 케이스 추가"
+        },
+        {
+          "file": "src/server.js",
+          "line": 65,
+          "severity": "medium",
+          "category": "testing",
+          "message": "/admin/exports의 file 파라미터 미입력 케이스 미검증",
+          "suggestion": "null 파라미터 → 400 테스트 추가"
+        }
+      ],
+      "summary": "8개의 이슈를 발견했다. applyCoupon 테스트가 완전히 없고, listOrders 테스트는 항상 통과하는 가짜 검증이다. 현재 테스트망으로는 존재하는 버그들이 모두 릴리스될 수 있다.",
+      "durationMs": 93406,
+      "model": "claude-sonnet-4-6"
+    },
+    {
+      "agent": "performance-analyzer",
+      "status": "ok",
+      "score": 58,
+      "analyzedFiles": 3,
+      "issues": [
+        {
+          "file": "src/orders.js",
+          "line": 29,
+          "severity": "high",
+          "category": "performance",
+          "message": "exportOrdersCsv: N+1 순차 쿼리",
+          "suggestion": "Promise.all + Map 캐싱으로 병렬 조회"
+        },
+        {
+          "file": "src/orders.js",
+          "line": 6,
+          "severity": "high",
+          "category": "performance",
+          "message": "listOrders: 전체 주문 풀스캔 후 인-메모리 정렬",
+          "suggestion": "store 계층에 필터/정렬 API 추가"
+        },
+        {
+          "file": "src/server.js",
+          "line": 65,
+          "severity": "medium",
+          "category": "performance",
+          "message": "/admin/exports: CSV 파일 전체를 메모리에 로드 후 전송",
+          "suggestion": "createReadStream.pipe(res) 로 스트리밍"
+        },
+        {
+          "file": "src/server.js",
+          "line": 59,
+          "severity": "medium",
+          "category": "performance",
+          "message": "/admin/export: CSV 생성과 파일 쓰기가 순차 실행",
+          "suggestion": "AsyncGenerator + createWriteStream 파이프라인"
+        },
+        {
+          "file": "src/orders.js",
+          "line": 21,
+          "severity": "low",
+          "category": "performance",
+          "message": "summarize: reduce 초기값 누락으로 인한 잘못된 연산",
+          "suggestion": "초기값 0 추가"
+        }
+      ],
+      "summary": "5개의 이슈를 발견했다. N+1 순차 쿼리와 전체 주문 풀스캔이 핵심 성능 병목이다. 데이터가 증가하면 실사용 환경에서 명백한 성능 저하를 일으킨다.",
+      "durationMs": 60340,
+      "model": "claude-sonnet-4-6"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F-01",
+      "agents": [
+        "code-reviewer",
+        "security-auditor",
+        "test-reviewer"
+      ],
+      "file": "src/coupon.js",
+      "line": 18,
+      "severity": "high",
+      "category": "correctness",
+      "message": "쿠폰 만료 조건 반전 — 유효 쿠폰 거부, 만료 쿠폰 허용",
+      "suggestion": "조건을 반전한다: `if (new Date(coupon.expiresAt) < now) throw new Error(\"만료된 쿠폰입니다\");`",
+      "verdict": "confirmed",
+      "reason": "coupon.js 18행 코드 확인: `if (new Date(coupon.expiresAt) > now)` — 미래 날짜(= 유효한 쿠폰)일 때 예외를 던진다."
+    },
+    {
+      "id": "F-02",
+      "agents": [
+        "code-reviewer"
+      ],
+      "file": "src/coupon.js",
+      "line": 21,
+      "severity": "high",
+      "category": "correctness",
+      "message": "percent 쿠폰 할인 계산이 fixed와 동일 — 비율 할인이 항상 고정 금액으로 처리됨",
+      "suggestion": "`const discount = coupon.type === 'percent' ? Math.round(subtotal * coupon.value / 100) : coupon.value;`",
+      "verdict": "confirmed",
+      "reason": "coupon.js 21행: 삼항 연산자 양쪽이 모두 `coupon.value`로 동일하다."
+    },
+    {
+      "id": "F-03",
+      "agents": [
+        "code-reviewer",
+        "security-auditor"
+      ],
+      "file": "src/server.js",
+      "line": 9,
+      "severity": "high",
+      "category": "security",
+      "message": "관리자 토큰이 소스 코드에 하드코딩됨",
+      "suggestion": "`const ADMIN_TOKEN = process.env.ADMIN_TOKEN;` 으로 대체하고 `.env`를 `.gitignore`에 추가한다.",
+      "verdict": "confirmed",
+      "reason": "server.js 9행: `const ADMIN_TOKEN = \"shop-admin-7f3k9q2026\";` 직접 확인."
+    },
+    {
+      "id": "F-04",
+      "agents": [
+        "code-reviewer",
+        "security-auditor",
+        "test-reviewer"
+      ],
+      "file": "src/server.js",
+      "line": 65,
+      "severity": "high",
+      "category": "security",
+      "message": "관리자 파일 다운로드에 Path Traversal 취약점 및 null 처리 없음",
+      "suggestion": "null 체크 후 400 반환. `path.resolve` 후 EXPORT_DIR 접두사 검증.",
+      "verdict": "confirmed",
+      "reason": "server.js 65행: file 파라미터 검증 없이 `path.join(EXPORT_DIR, file)` 에 사용."
+    },
+    {
+      "id": "F-05",
+      "agents": [
+        "code-reviewer",
+        "security-auditor"
+      ],
+      "file": "src/server.js",
+      "line": 39,
+      "severity": "high",
+      "category": "security",
+      "message": "주문 단건 조회 시 소유자 검증 없음 (BOLA/IDOR)",
+      "suggestion": "`if (!order || order.userId !== user.id) return send(res, 404, { error: '주문이 없습니다' });`",
+      "verdict": "confirmed",
+      "reason": "server.js 38~41행: order.userId === user.id 비교 없이 바로 order를 반환한다."
+    },
+    {
+      "id": "F-06",
+      "agents": [
+        "code-reviewer",
+        "test-reviewer"
+      ],
+      "file": "src/orders.js",
+      "line": 11,
+      "severity": "high",
+      "category": "correctness",
+      "message": "페이지네이션 off-by-one — size개가 아닌 size-1개 반환",
+      "suggestion": "`mine.slice(start, start + size)` 로 수정한다.",
+      "verdict": "confirmed",
+      "reason": "orders.js 11행: `mine.slice(start, start + size - 1)` 직접 확인."
+    },
+    {
+      "id": "F-07",
+      "agents": [
+        "code-reviewer",
+        "test-reviewer",
+        "performance-analyzer"
+      ],
+      "file": "src/orders.js",
+      "line": 21,
+      "severity": "high",
+      "category": "correctness",
+      "message": "summarize의 reduce 초기값 누락으로 itemCount 오류 및 빈 배열 예외",
+      "suggestion": "`order.items.reduce((count, item) => count + item.quantity, 0)`",
+      "verdict": "confirmed",
+      "reason": "orders.js 21행: `order.items.reduce((count, item) => count + item.quantity)` 초기값 없음 확인."
+    },
+    {
+      "id": "F-08",
+      "agents": [
+        "test-reviewer"
+      ],
+      "file": "test/orders.test.js",
+      "line": 7,
+      "severity": "high",
+      "category": "testing",
+      "message": "listOrders 테스트가 항상 통과하는 가짜 검증",
+      "suggestion": "반환된 배열의 길이와 항목 구조를 구체적으로 검증한다.",
+      "verdict": "confirmed",
+      "reason": "orders.test.js 7행: `assert.ok(Array.isArray(page))` 만 검사한다."
+    },
+    {
+      "id": "F-09",
+      "agents": [
+        "test-reviewer"
+      ],
+      "file": "test/orders.test.js",
+      "line": 1,
+      "severity": "high",
+      "category": "testing",
+      "message": "신규 추가된 applyCoupon 전체 미검증",
+      "suggestion": "유효 쿠폰, 존재하지 않는 코드, 만료 쿠폰, 음수→0 케이스를 테스트한다.",
+      "verdict": "confirmed",
+      "reason": "test/orders.test.js 전체 확인: coupon.js 관련 import나 테스트 없음."
+    },
+    {
+      "id": "F-10",
+      "agents": [
+        "performance-analyzer"
+      ],
+      "file": "src/orders.js",
+      "line": 29,
+      "severity": "high",
+      "category": "performance",
+      "message": "exportOrdersCsv: N+1 순차 쿼리",
+      "suggestion": "고유 userId를 Set으로 모은 뒤 Promise.all로 한꺼번에 조회하고 Map으로 캐싱한다.",
+      "verdict": "confirmed",
+      "reason": "orders.js 29~31행: for 루프 안에서 `await findUser(order.userId)` 순차 호출 확인."
+    },
+    {
+      "id": "F-11",
+      "agents": [
+        "performance-analyzer"
+      ],
+      "file": "src/orders.js",
+      "line": 6,
+      "severity": "high",
+      "category": "performance",
+      "message": "listOrders: 전체 주문 풀스캔 후 인-메모리 정렬",
+      "suggestion": "store 계층에 userId 필터와 페이지 오프셋 API를 추가한다.",
+      "verdict": "confirmed",
+      "reason": "orders.js 6~11행: listAllOrders() 후 filter/sort/slice 패턴 확인."
+    },
+    {
+      "id": "F-12",
+      "agents": [
+        "code-reviewer"
+      ],
+      "file": "src/server.js",
+      "line": 45,
+      "severity": "medium",
+      "category": "correctness",
+      "message": "/coupon/preview에서 readJson의 JSON.parse 오류가 try/catch 밖에서 발생",
+      "suggestion": "readJson 호출을 try 블록 안으로 이동한다.",
+      "verdict": "confirmed",
+      "reason": "server.js 44행의 readJson 호출이 46행의 try 블록 바깥에 위치함 확인."
+    },
+    {
+      "id": "F-13",
+      "agents": [
+        "security-auditor"
+      ],
+      "file": "src/orders.js",
+      "line": 31,
+      "severity": "medium",
+      "category": "security",
+      "message": "CSV 인젝션: 사용자 이름이 이스케이프 없이 CSV에 삽입됨",
+      "suggestion": "셀 값이 =, +, -, @ 로 시작하면 작은따옴표(')를 앞에 붙인다.",
+      "verdict": "confirmed",
+      "reason": "orders.js 31행: user.name 이스케이프 없이 템플릿 리터럴로 직접 삽입 확인."
+    },
+    {
+      "id": "F-14",
+      "agents": [
+        "security-auditor"
+      ],
+      "file": "src/server.js",
+      "line": 16,
+      "severity": "medium",
+      "category": "security",
+      "message": "요청 본문 크기 제한 없음 (DoS 위험)",
+      "suggestion": "누적 크기가 64KB를 초과하면 413을 반환한다.",
+      "verdict": "confirmed",
+      "reason": "server.js 16~20행: raw 문자열 무제한 누적 패턴 확인."
+    },
+    {
+      "id": "F-15",
+      "agents": [
+        "security-auditor"
+      ],
+      "file": "src/server.js",
+      "line": 54,
+      "severity": "medium",
+      "category": "security",
+      "message": "관리자 인증이 정적 공유 토큰 방식으로 감사 추적 불가",
+      "suggestion": "관리자별 JWT 또는 세션 기반 인증을 도입한다.",
+      "verdict": "confirmed",
+      "reason": "server.js 54행: 단일 정적 토큰 비교 방식 확인."
+    },
+    {
+      "id": "F-16",
+      "agents": [
+        "security-auditor"
+      ],
+      "file": "src/server.js",
+      "line": 44,
+      "severity": "medium",
+      "category": "security",
+      "message": "/coupon/preview 입력 미검증: items 배열·code 타입 미확인",
+      "suggestion": "items가 Array인지, code가 string인지 사전에 검증하고 불일치 시 400을 반환한다.",
+      "verdict": "confirmed",
+      "reason": "server.js 44~51행: items/code 타입 검증 없이 applyCoupon 직접 호출 확인."
+    },
+    {
+      "id": "F-17",
+      "agents": [
+        "test-reviewer"
+      ],
+      "file": "test/orders.test.js",
+      "line": 14,
+      "severity": "medium",
+      "category": "testing",
+      "message": "exportOrdersCsv 테스트가 테스트 데이터 개수에 하드코딩됨",
+      "suggestion": "`lines.length >= 2` 조건과 함께 첫 행의 4필드 형식을 검증한다.",
+      "verdict": "confirmed",
+      "reason": "orders.test.js 14행: `assert.equal(lines.length, 5)` 하드코딩 확인."
+    },
+    {
+      "id": "F-18",
+      "agents": [
+        "test-reviewer"
+      ],
+      "file": "test/orders.test.js",
+      "line": 1,
+      "severity": "medium",
+      "category": "testing",
+      "message": "getOrder 테스트 없음",
+      "suggestion": "존재하는 ID와 없는 ID 양쪽 케이스를 추가한다.",
+      "verdict": "confirmed",
+      "reason": "test/orders.test.js 전체 확인: getOrder 테스트 없음."
+    },
+    {
+      "id": "F-19",
+      "agents": [
+        "performance-analyzer"
+      ],
+      "file": "src/server.js",
+      "line": 65,
+      "severity": "medium",
+      "category": "performance",
+      "message": "/admin/exports: CSV 파일 전체를 메모리에 로드 후 전송",
+      "suggestion": "`fs.createReadStream(filePath).pipe(res)` 로 스트리밍 전송으로 교체한다.",
+      "verdict": "confirmed",
+      "reason": "server.js 65행: readFile로 전체 문자열 로드 후 res.end() 패턴 확인."
+    },
+    {
+      "id": "F-20",
+      "agents": [
+        "performance-analyzer"
+      ],
+      "file": "src/server.js",
+      "line": 59,
+      "severity": "medium",
+      "category": "performance",
+      "message": "/admin/export: CSV 생성과 파일 쓰기가 순차 실행",
+      "suggestion": "AsyncGenerator 또는 Readable 스트림으로 변경해 파이프라인으로 연결한다.",
+      "verdict": "confirmed",
+      "reason": "server.js 59행: await exportOrdersCsv() 완료 후 await writeFile 순차 실행 확인."
+    },
+    {
+      "id": "F-21",
+      "agents": [
+        "code-reviewer"
+      ],
+      "file": "src/orders.js",
+      "line": 9,
+      "severity": "low",
+      "category": "correctness",
+      "message": "날짜 정렬에 localeCompare 사용 — 형식 변경 시 오동작",
+      "suggestion": "`new Date(b.createdAt) - new Date(a.createdAt)` 으로 명시적인 날짜 비교를 사용한다.",
+      "verdict": "confirmed",
+      "reason": "orders.js 9행: localeCompare 사용 확인."
+    },
+    {
+      "id": "F-22",
+      "agents": [
+        "security-auditor"
+      ],
+      "file": "src/server.js",
+      "line": 63,
+      "severity": "low",
+      "category": "security",
+      "message": "보안 응답 헤더 미설정",
+      "suggestion": "미들웨어 레이어에서 X-Content-Type-Options: nosniff, X-Frame-Options: DENY를 추가한다.",
+      "verdict": "confirmed",
+      "reason": "server.js 전체 확인: 보안 헤더 설정 코드 없음."
+    }
+  ],
+  "fixLoop": {
+    "ran": false
+  },
+  "timeline": [
+    {
+      "agent": "code-reviewer",
+      "label": "리뷰: code-reviewer",
+      "model": "claude-sonnet-4-6",
+      "requestedModel": "inherit",
+      "startedAt": "2026-11-30T06:52:31.094Z",
+      "endedAt": "2026-11-30T06:53:59.634Z",
+      "durationMs": 88540
+    },
+    {
+      "agent": "security-auditor",
+      "label": "리뷰: security-auditor",
+      "model": "claude-sonnet-4-6",
+      "requestedModel": "inherit",
+      "startedAt": "2026-11-30T06:52:37.566Z",
+      "endedAt": "2026-11-30T06:54:05.259Z",
+      "durationMs": 87693
+    },
+    {
+      "agent": "test-reviewer",
+      "label": "리뷰: test-reviewer",
+      "model": "claude-sonnet-4-6",
+      "requestedModel": "inherit",
+      "startedAt": "2026-11-30T06:52:43.374Z",
+      "endedAt": "2026-11-30T06:54:16.779Z",
+      "durationMs": 93405
+    },
+    {
+      "agent": "performance-analyzer",
+      "label": "리뷰: performance-analyzer",
+      "model": "claude-sonnet-4-6",
+      "requestedModel": "inherit",
+      "startedAt": "2026-11-30T06:52:49.445Z",
+      "endedAt": "2026-11-30T06:53:49.786Z",
+      "durationMs": 60341
+    },
+    {
+      "agent": "judge",
+      "label": "judge 실행",
+      "model": "claude-sonnet-4-6",
+      "requestedModel": "inherit",
+      "startedAt": "2026-11-30T06:55:55.109Z",
+      "endedAt": "2026-11-30T06:58:26.239Z",
+      "durationMs": 150992,
+      "tokens": 30205,
+      "toolUses": 12
+    }
+  ],
+  "summary": "이번 변경(주문 조회, 쿠폰 미리보기, 관리자 CSV 내보내기)에서 총 22개 이슈를 발견했다. 즉시 수정이 필요한 high 이슈 11개(쿠폰 만료 조건 반전·percent 계산 오류·ADMIN_TOKEN 하드코딩·Path Traversal·IDOR·off-by-one·reduce 초기값 누락·테스트 가짜 검증·N+1 쿼리 등), 중간 심각도 9개, 낮은 심각도 2개다. 현재 상태로는 프로덕션 배포가 불가하다.",
+  "nextSteps": [
+    "src/coupon.js:18 — 만료 조건 부등호 반전 (> → <)",
+    "src/coupon.js:21 — percent 타입 할인 계산 수정",
+    "src/server.js:9 — ADMIN_TOKEN 환경 변수로 이전",
+    "src/server.js:65 — Path Traversal 방어 (경로 검증) 및 null 체크",
+    "src/server.js:39 — IDOR 방어 (order.userId 소유자 검증)",
+    "src/orders.js:11 — slice off-by-one 수정 (size-1 → size)",
+    "src/orders.js:21 — reduce 초기값 0 추가",
+    "test/ — applyCoupon, summarize, getOrder 테스트 추가 및 listOrders 단언 강화"
+  ]
+}

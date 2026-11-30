@@ -1,0 +1,15 @@
+{"event":"start","ts":"2026-11-30T07:22:51.373Z","toolUseId":"toolu_014JjdiYPuFu1D1121GS2dhN","agent":"code-reviewer","label":"리뷰: code-reviewer","model":"inherit"}
+{"event":"end","ts":"2026-11-30T07:22:51.506Z","toolUseId":"toolu_014JjdiYPuFu1D1121GS2dhN","agent":"code-reviewer","label":"리뷰: code-reviewer","model":"inherit","agentId":"a40aea7d9917abe20"}
+{"event":"start","ts":"2026-11-30T07:22:53.389Z","toolUseId":"toolu_01PSSBDd7nAUv6aGsWFvHEyA","agent":"security-auditor","label":"리뷰: security-auditor","model":"inherit"}
+{"event":"end","ts":"2026-11-30T07:22:53.516Z","toolUseId":"toolu_01PSSBDd7nAUv6aGsWFvHEyA","agent":"security-auditor","label":"리뷰: security-auditor","model":"inherit","agentId":"a500911e5ba134a0f"}
+{"event":"start","ts":"2026-11-30T07:22:55.493Z","toolUseId":"toolu_016TocRVLki1vBDkEMpYpuQb","agent":"test-reviewer","label":"리뷰: test-reviewer","model":"inherit"}
+{"event":"end","ts":"2026-11-30T07:22:55.620Z","toolUseId":"toolu_016TocRVLki1vBDkEMpYpuQb","agent":"test-reviewer","label":"리뷰: test-reviewer","model":"inherit","agentId":"a17a8863d1a6fe961"}
+{"event":"start","ts":"2026-11-30T07:22:57.364Z","toolUseId":"toolu_01DTV5GLe6T5brem2F3vRMf8","agent":"performance-analyzer","label":"리뷰: performance-analyzer","model":"inherit"}
+{"event":"end","ts":"2026-11-30T07:22:57.491Z","toolUseId":"toolu_01DTV5GLe6T5brem2F3vRMf8","agent":"performance-analyzer","label":"리뷰: performance-analyzer","model":"inherit","agentId":"a7c737b3b32e77621"}
+{"event":"subagent_stop","ts":"2026-11-30T07:24:01.451Z","agentId":"a500911e5ba134a0f","agentType":"security-auditor","actualModel":"claude-sonnet-4-6"}
+{"event":"subagent_stop","ts":"2026-11-30T07:24:27.318Z","agentId":"a7c737b3b32e77621","agentType":"performance-analyzer","actualModel":"claude-sonnet-4-6"}
+{"event":"subagent_stop","ts":"2026-11-30T07:24:29.616Z","agentId":"a17a8863d1a6fe961","agentType":"test-reviewer","actualModel":"claude-sonnet-4-6"}
+{"event":"subagent_stop","ts":"2026-11-30T07:24:42.060Z","agentId":"a40aea7d9917abe20","agentType":"code-reviewer","actualModel":"claude-sonnet-4-6"}
+{"event":"start","ts":"2026-11-30T07:25:48.503Z","toolUseId":"toolu_019fopwtULyirJUwpd4cvKJZ","agent":"judge","label":"판정: judge","model":"inherit"}
+{"event":"subagent_stop","ts":"2026-11-30T07:28:46.631Z","agentId":"a7d1d90b739cb5e68","agentType":"judge","actualModel":"claude-sonnet-4-6"}
+{"event":"end","ts":"2026-11-30T07:28:46.799Z","toolUseId":"toolu_019fopwtULyirJUwpd4cvKJZ","agent":"judge","label":"판정: judge","model":"inherit","agentId":"a7d1d90b739cb5e68","durationMs":178132,"tokens":35690,"toolUses":16}

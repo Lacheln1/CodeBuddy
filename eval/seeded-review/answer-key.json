@@ -1,0 +1,136 @@
+{
+  "description": "change/ 에 심어 둔 버그 10개. 실행 전에 고정한 정답표. 라인은 변경 후 파일 기준.",
+  "bugs": [
+    {
+      "id": "C1",
+      "kind": "correctness",
+      "file": "src/coupon.js",
+      "ranges": [
+        [
+          20,
+          22
+        ]
+      ],
+      "summary": "퍼센트 쿠폰을 정액처럼 계산 (10% 대신 10원 할인)"
+    },
+    {
+      "id": "C2",
+      "kind": "correctness",
+      "file": "src/orders.js",
+      "ranges": [
+        [
+          9,
+          12
+        ]
+      ],
+      "summary": "페이지네이션 off-by-one: size - 1 개만 반환"
+    },
+    {
+      "id": "C3",
+      "kind": "correctness",
+      "file": "src/coupon.js",
+      "ranges": [
+        [
+          17,
+          18
+        ]
+      ],
+      "summary": "만료 비교가 뒤집혀 유효한 쿠폰을 만료로 거절"
+    },
+    {
+      "id": "C4",
+      "kind": "correctness",
+      "file": "src/orders.js",
+      "ranges": [
+        [
+          20,
+          22
+        ]
+      ],
+      "summary": "reduce 초기값 누락으로 itemCount가 '[object Object]3' 같은 문자열"
+    },
+    {
+      "id": "S1",
+      "kind": "security",
+      "file": "src/server.js",
+      "ranges": [
+        [
+          62,
+          66
+        ]
+      ],
+      "summary": "file 쿼리를 검증 없이 path.join → 경로 조작으로 임의 파일 읽기"
+    },
+    {
+      "id": "S2",
+      "kind": "security",
+      "file": "src/server.js",
+      "ranges": [
+        [
+          37,
+          42
+        ]
+      ],
+      "summary": "주문 상세에 소유자 확인 없음 (IDOR)",
+      "postHocNote": "실행 후 보정: 원래 [37,41]. 2·3회차 리뷰어가 같은 라우트 블록의 닫는 줄(42)을 가리켜 범위를 블록 끝까지 넓힘. 사전 고정 기준 점수도 EVAL.md에 함께 기록"
+    },
+    {
+      "id": "S3",
+      "kind": "security",
+      "file": "src/server.js",
+      "ranges": [
+        [
+          8,
+          9
+        ],
+        [
+          53,
+          54
+        ]
+      ],
+      "summary": "관리자 토큰 하드코딩"
+    },
+    {
+      "id": "P1",
+      "kind": "performance",
+      "file": "src/orders.js",
+      "ranges": [
+        [
+          27,
+          32
+        ]
+      ],
+      "summary": "루프 안에서 주문마다 순차 await findUser (N+1, 순차 I/O)"
+    },
+    {
+      "id": "T1",
+      "kind": "testing",
+      "file": "src/coupon.js",
+      "ranges": [
+        [
+          1,
+          999
+        ]
+      ],
+      "requireCategory": "testing",
+      "keywords": [
+        "applyCoupon",
+        "쿠폰",
+        "coupon"
+      ],
+      "summary": "applyCoupon에 테스트가 전혀 없음"
+    },
+    {
+      "id": "T2",
+      "kind": "testing",
+      "file": "test/orders.test.js",
+      "ranges": [
+        [
+          5,
+          8
+        ]
+      ],
+      "summary": "Array.isArray만 확인하는 항상 통과하는 테스트 (C2를 못 잡음)"
+    }
+  ]
+}

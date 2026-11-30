@@ -1,0 +1,11 @@
+리뷰어: code-reviewer, security-auditor, test-reviewer, performance-analyzer
+원본 지적 32건 → 정답 10/10 적중, 정답표 밖 7건
+judge 후 confirmed 22건 → 정답 10/10, 정답표 밖 7건
+놓친 버그: 없음 · 리뷰어는 찾았지만 judge가 기각: 없음
+  정답표 밖 confirmed: F-11 src/orders.js:6 [performance] listOrders: 전체 주문 풀스캔 후 인-메모리 정렬
+  정답표 밖 confirmed: F-12 src/server.js:45 [correctness] /coupon/preview에서 readJson의 JSON.parse 오류가 try/catch 밖에서 발생
+  정답표 밖 confirmed: F-14 src/server.js:16 [security] 요청 본문 크기 제한 없음 (DoS 위험)
+  정답표 밖 confirmed: F-16 src/server.js:44 [security] /coupon/preview 입력 미검증: items 배열·code 타입 미확인
+  정답표 밖 confirmed: F-17 test/orders.test.js:14 [testing] exportOrdersCsv 테스트가 테스트 데이터 개수에 하드코딩됨
+  정답표 밖 confirmed: F-18 test/orders.test.js:1 [testing] getOrder 테스트 없음
+  정답표 밖 confirmed: F-20 src/server.js:59 [performance] /admin/export: CSV 생성과 파일 쓰기가 순차 실행
