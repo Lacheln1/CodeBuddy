@@ -1,0 +1,221 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "codebuddy/report.schema.json",
+  "title": "CodeBuddy run report",
+  "type": "object",
+  "required": ["schemaVersion", "id", "mode", "status", "createdAt", "request", "models", "stages", "reviews", "findings", "summary"],
+  "properties": {
+    "schemaVersion": { "type": "integer", "enum": [1] },
+    "id": { "type": "string" },
+    "mode": { "enum": ["full", "review"] },
+    "status": { "enum": ["completed", "aborted", "failed"] },
+    "createdAt": { "type": "string" },
+    "completedAt": { "type": "string" },
+    "repo": {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "branch": { "type": "string" },
+        "baseRef": { "type": "string" }
+      }
+    },
+    "request": {
+      "type": "object",
+      "required": ["source", "raw", "type", "summary"],
+      "properties": {
+        "source": { "enum": ["text", "issue", "diff"] },
+        "raw": { "type": "string" },
+        "type": { "enum": ["bug", "feature", "refactor", "review"] },
+        "summary": { "type": "string" },
+        "issue": {
+          "type": "object",
+          "properties": {
+            "number": { "type": "integer" },
+            "url": { "type": "string" },
+            "title": { "type": "string" }
+          }
+        }
+      }
+    },
+    "models": {
+      "type": "object",
+      "required": ["session"],
+      "properties": {
+        "session": { "type": "string" },
+        "explore": { "type": "string" },
+        "plan": { "type": "string" },
+        "implement": { "type": "string" },
+        "review": { "type": "string" },
+        "judge": { "type": "string" }
+      }
+    },
+    "stages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "status"],
+        "properties": {
+          "name": { "enum": ["explore", "plan", "approval", "implement", "review", "judge", "fix", "report"] },
+          "status": { "enum": ["done", "skipped", "failed"] },
+          "note": { "type": "string" }
+        }
+      }
+    },
+    "plan": {
+      "type": "object",
+      "required": ["summary", "approved"],
+      "properties": {
+        "summary": { "type": "string" },
+        "approved": { "type": "boolean" },
+        "approval": { "enum": ["user", "auto"] },
+        "revisions": { "type": "integer", "minimum": 0 },
+        "files": { "type": "array", "items": { "type": "string" } },
+        "acceptanceCriteria": { "type": "array", "items": { "type": "string" } },
+        "markdown": { "type": "string" }
+      }
+    },
+    "implementation": {
+      "type": "object",
+      "properties": {
+        "status": { "enum": ["done", "reproduction_failed", "tests_failing", "blocked"] },
+        "filesChanged": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["path"],
+            "properties": {
+              "path": { "type": "string" },
+              "additions": { "type": "integer", "minimum": 0 },
+              "deletions": { "type": "integer", "minimum": 0 }
+            }
+          }
+        },
+        "reproduction": {
+          "type": "object",
+          "properties": {
+            "command": { "type": "string" },
+            "beforeFix": { "enum": ["fail", "pass", "n/a"] },
+            "afterFix": { "enum": ["fail", "pass", "n/a"] },
+            "output": { "type": "string" }
+          }
+        },
+        "tests": {
+          "type": "object",
+          "properties": {
+            "command": { "type": "string" },
+            "status": { "enum": ["pass", "fail", "none"] },
+            "passed": { "type": "integer", "minimum": 0 },
+            "failed": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "deviations": { "type": "array", "items": { "type": "string" } },
+        "notes": { "type": "string" }
+      }
+    },
+    "reviewSelection": {
+      "type": "object",
+      "properties": {
+        "selected": { "type": "array", "items": { "$ref": "#/$defs/reviewerName" } },
+        "skipped": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["agent", "reason"],
+            "properties": {
+              "agent": { "$ref": "#/$defs/reviewerName" },
+              "reason": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "reviews": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["agent", "status", "score", "issues", "summary"],
+        "properties": {
+          "agent": { "$ref": "#/$defs/reviewerName" },
+          "status": { "enum": ["ok", "failed"] },
+          "score": { "type": "number", "minimum": 0, "maximum": 100 },
+          "analyzedFiles": { "type": "integer", "minimum": 0 },
+          "issues": { "type": "array", "items": { "$ref": "#/$defs/issue" } },
+          "summary": { "type": "string" },
+          "strengths": { "type": "array", "items": { "type": "string" } },
+          "improvements": { "type": "array", "items": { "type": "string" } },
+          "model": { "type": "string" },
+          "durationMs": { "type": "number", "minimum": 0 }
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "agents", "file", "severity", "category", "message", "verdict", "reason"],
+        "properties": {
+          "id": { "type": "string" },
+          "agents": { "type": "array", "items": { "$ref": "#/$defs/reviewerName" } },
+          "file": { "type": "string" },
+          "line": { "type": "integer", "minimum": 0 },
+          "severity": { "$ref": "#/$defs/severity" },
+          "category": { "$ref": "#/$defs/category" },
+          "message": { "type": "string" },
+          "suggestion": { "type": "string" },
+          "verdict": { "enum": ["confirmed", "rejected"] },
+          "reason": { "type": "string" },
+          "fixed": { "type": "boolean" }
+        }
+      }
+    },
+    "fixLoop": {
+      "type": "object",
+      "required": ["ran"],
+      "properties": {
+        "ran": { "type": "boolean" },
+        "fixedIds": { "type": "array", "items": { "type": "string" } },
+        "note": { "type": "string" }
+      }
+    },
+    "timeline": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["agent", "startedAt"],
+        "properties": {
+          "agent": { "type": "string" },
+          "label": { "type": "string" },
+          "model": { "type": "string" },
+          "requestedModel": { "type": "string" },
+          "startedAt": { "type": "string" },
+          "endedAt": { "type": "string" },
+          "durationMs": { "type": "number", "minimum": 0 },
+          "tokens": { "type": "number", "minimum": 0 },
+          "toolUses": { "type": "number", "minimum": 0 }
+        }
+      }
+    },
+    "summary": { "type": "string" },
+    "nextSteps": { "type": "array", "items": { "type": "string" } }
+  },
+  "$defs": {
+    "reviewerName": { "enum": ["code-reviewer", "security-auditor", "performance-analyzer", "test-reviewer", "doc-writer"] },
+    "severity": { "enum": ["high", "medium", "low"] },
+    "category": {
+      "enum": ["correctness", "naming", "complexity", "duplication", "comment", "typescript", "consistency", "security", "performance", "testing", "documentation"]
+    },
+    "issue": {
+      "type": "object",
+      "required": ["file", "severity", "category", "message"],
+      "properties": {
+        "file": { "type": "string" },
+        "line": { "type": "integer", "minimum": 0 },
+        "severity": { "$ref": "#/$defs/severity" },
+        "category": { "$ref": "#/$defs/category" },
+        "message": { "type": "string" },
+        "suggestion": { "type": "string" },
+        "codeSnippet": { "type": "string" }
+      }
+    }
+  }
+}

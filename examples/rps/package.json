@@ -1,0 +1,10 @@
+{
+  "name": "rps-example",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "codebuddy 데모용 가위바위보. 컴퓨터가 가위만 내는 버그가 일부러 들어 있다.",
+  "scripts": {
+    "start": "node index.js"
+  }
+}

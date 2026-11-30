@@ -1,0 +1,22 @@
+{
+  "description": "codebuddy run이 진행 중일 때만 서브에이전트 시작·종료 시각, 모델, 토큰을 .codebuddy/runs/<id>/events.jsonl에 기록한다.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Agent|Task",
+        "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/log-event.mjs\"", "timeout": 10 }]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Agent|Task",
+        "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/log-event.mjs\"", "timeout": 10 }]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/log-event.mjs\"", "timeout": 10 }]
+      }
+    ]
+  }
+}
